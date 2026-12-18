@@ -1,0 +1,35 @@
+services:
+
+  database:
+    image: postgres:16
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin123
+      POSTGRES_DB: cicd_db
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - cicd-network
+
+  application:
+    image: docker-cicd:v2
+    container_name: flask-app
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: database
+      DB_NAME: cicd_db
+      DB_USER: admin
+      DB_PASSWORD: admin123
+    depends_on:
+      - database
+    networks:
+      - cicd-network
+
+volumes:
+  postgres-data:
+
+networks:
+  cicd-network:
+    driver: bridge
